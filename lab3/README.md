@@ -87,17 +87,17 @@
 ## 📂 Структура репозитория  
 
 📂 Структура репозитория  
-├── 📄 [README.md](lab3/README.MD)                            # Этот файл  
-├── 📁 [docs/](lab3/docs)  
-│   └── 📄 [CoursePJ.pdf](lab3/docs/CoursePJ.pdf)             # Файл с подробным ходом настройки с нуля  
-├── 📁 [configs/](lab3/configs)                               # Листинг всех конфигов  
-│   ├── 📁 [cisco/](lab3/configs/cisco)                       # Access-свитчи  
-│   ├── 📁 [mikrotik/](lab3/configs/mikrotik)                 # Core: Bridge, VLAN, IS-IS, Mangle (QoS)  
-│   ├── 📁 [huawei/](lab3/configs/huawei)                     # Core: VRF, IS-IS  
-│   ├── 📁 [ecorouter/](lab3/configs/ecorouter)               # Edge: BGP, GRE over IPsec, BFD, PBR, QoS  
-│   ├── 📁 [bastion/](lab3/configs/bastion)                   # Tailscale, SSH key-only, Subnet Routers  
-│   └── 📁 [server/](lab3/configs/server)                     # FreeIPA, FreeRADIUS, DHCP, TrueNAS  
-└── 📁 [diagrams/](lab3/configs/diagrams)  
-    └── 🖼️ [L1_topology.png](lab3/diagrams/L1_topology.png)   # L1-схема предприятия    
+├── 📄 [README.md](README.MD)                            # Этот файл  
+├── 📁 [docs/](docs)  
+│   └── 📄 [CoursePJ.pdf](docs/CoursePJ.pdf)             # Файл с подробным ходом настройки с нуля  
+├── 📁 [configs/](configs)                               # Листинг всех конфигов  
+│   ├── 📁 [cisco/](configs/cisco)                       # Access-свитчи  
+│   ├── 📁 [mikrotik/](configs/mikrotik)                 # Core: Bridge, VLAN, IS-IS, Mangle (QoS)  
+│   ├── 📁 [huawei/](configs/huawei)                     # Core: VRF, IS-IS  
+│   ├── 📁 [ecorouter/](configs/ecorouter)               # Edge: BGP, GRE over IPsec, BFD, PBR, QoS  
+│   ├── 📁 [bastion/](configs/bastion)                   # Tailscale, SSH key-only, Subnet Routers  
+│   └── 📁 [server/](configs/server)                     # FreeIPA, FreeRADIUS, DHCP, TrueNAS  
+└── 📁 [diagrams/](configs/diagrams)  
+    └── 🖼️ [L1_topology.png](diagrams/L1_topology.png)   # L1-схема предприятия    
 
 
