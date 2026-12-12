@@ -1,0 +1,20 @@
+subnet6 fd7a:bbaa:4c85:1010::/64 {
+  range6 fd7a:bbaa:4c85:1010::1 fd7a:bbaa:4c85:1010::ffff;
+}
+subnet6 fd7a:bbaa:4c85:1020::/64 {
+  range6 fd7a:bbaa:4c85:1020::1 fd7a:bbaa:4c85:1020::ffff;
+}
+subnet6 fd7a:bbaa:4c85:1040::/64 {
+  range6 fd7a:bbaa:4c85:1040::1 fd7a:bbaa:4c85:1040::ffff;
+}
+subnet6 fd7a:bbaa:4c85:1100::/64 {
+   range6 fd7a:bbaa:4c85:1100::101 fd7a:bbaa:4c85:1100::ffff;
+}
+
+ subnet6 fd7a:bbaa:4c85:2010::/64 {
+   range6 fd7a:bbaa:4c85:2010::1 fd7a:bbaa:4c85:2010::ffff;
+ }
+ subnet6 fd7a:bbaa:4c85:2020::/64 {
+   range6 fd7a:bbaa:4c85:2020::1 fd7a:bbaa:4c85:2020::ffff;
+ }
+

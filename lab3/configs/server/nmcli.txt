@@ -1,0 +1,33 @@
+ens3: connected to Wired connection 1
+        "Red Hat Virtio"
+        ethernet (virtio_net), 50:00:00:12:00:00, hw, mtu 1500
+        ip4 default, ip6 default
+        inet4 10.1.100.100/24
+        route4 default via 10.1.100.254 metric 100
+        route4 10.1.100.0/24 metric 100
+        inet6 fe80::5200:ff:fe12:0/64
+        inet6 fd7a:bbaa:4c85:1100::100/64
+        route6 fd7a:bbaa:4c85:1100::/64 metric 100
+        route6 default via fd7a:bbaa:4c85:1100::1 metric 100
+        route6 fe80::/64 metric 1024
+
+lo: connected (externally) to lo
+        "lo"
+        loopback (unknown), 00:00:00:00:00:00, sw, mtu 65536
+        inet4 127.0.0.1/8
+        inet6 ::1/128
+
+docker0: connected (externally) to docker0
+        "docker0"
+        bridge, 4A:B3:35:87:4D:0F, sw, mtu 1500
+        inet4 172.17.0.1/16
+        route4 172.17.0.0/16 metric 0
+
+ens4: disconnected
+        "Red Hat Virtio"
+        1 connection available
+        ethernet (virtio_net), 50:00:00:12:00:01, hw, mtu 1500
+
+DNS configuration:
+        servers: 8.8.8.8
+        interface: ens3

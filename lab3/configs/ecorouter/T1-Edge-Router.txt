@@ -1,0 +1,390 @@
+!
+no service password-encryption
+!
+hostname T1-Edge-Router
+!
+!
+hw mgmt ip 192.168.255.1/24
+hw mgmt ipv6 fe80::1e87:76ff:fe43:0/64
+!
+bgp extended-asn-cap
+!
+ip vrf management
+!
+ip vrf MGMT
+ transport input ssh
+ rd 65010:666
+!
+ip vrf Wi-Fi
+ rd 65010:10
+!
+ipv6 unicast-routing
+!
+crypto-ipsec ike enable
+!
+class-map default
+!
+class-map QOS-WiFi
+ set dscp 1
+!
+class-map QOS-Main
+!
+traffic-profile ISP1
+ class QOS-Main
+ class QOS-WiFi
+!
+traffic-profile ISP2
+ class QOS-Main
+ class QOS-WiFi
+!
+traffic-scheduler pqwrr.1
+ queue 0
+  class QOS-Main cir percent 70 pir percent 100
+  burst-window 250
+ queue 1
+  class QOS-WiFi cir percent 30 pir percent 100
+  burst-window 250
+!
+traffic-scheduler pqwrr.2
+ queue 0
+  class QOS-Main cir percent 90 pir percent 100
+  burst-window 250
+ queue 1
+  class QOS-WiFi cir percent 10 pir percent 100
+  burst-window 250
+!
+security-profile 10
+  rule 0 deny tcp any any eq 23
+  rule 1 deny tcp any any eq 161
+  rule 3 deny udp any any eq 23
+  rule 4 deny udp any any eq 161
+  rule 5 permit any any any
+!
+security default
+!
+security none vrf management
+!
+security 10 vrf MGMT
+!
+security default vrf Wi-Fi
+!
+security ipv6 default
+!
+security ipv6 none vrf management
+!
+security ipv6 default vrf MGMT
+!
+security ipv6 default vrf Wi-Fi
+!
+crypto-ipsec profile PRF-to-T2 ike-v2
+ mode tunnel
+ source 203.0.113.254
+ nat-traversal
+ ike-phase1
+  proposal aes256-sha512-modp4096
+  auth pre-shared-key SuperStrongKey123456
+ ike-phase2
+  protocol esp
+  proposal aes256-sha512
+  local-ts 203.0.113.254
+  remote-ts 203.0.113.253
+!
+crypto-map T2-Office 10
+ match peer 203.0.113.253
+ set crypto-ipsec profile PRF-to-T2
+!
+filter-map ipv4 QOS-Main 10
+ match any any any
+ set class-map QOS-Main
+!
+filter-map ipv4 QOS-WiFi 10
+ match any any any
+ set class-map QOS-WiFi
+!
+filter-map ipv4 T2-Office 5
+ match udp host 203.0.113.253 eq 4500 host 203.0.113.254 eq 4500
+ set crypto-map T2-Office peer 203.0.113.253
+!
+filter-map ipv4 T2-Office 10
+ match gre host 203.0.113.254 host 203.0.113.253
+ set crypto-map T2-Office peer 203.0.113.253
+!
+filter-map ipv4 T2-Office 100
+ match any any any
+ set accept
+!
+mpls propagate-ttl
+mpls label mode per-vrf
+mpls exp stack-size all
+!
+hw reserved-cores 1
+ip domain-lookup
+filter-map optimize
+filter-map policy optimize
+!
+!
+ip pim register-rp-reachability
+ip pim vrf MGMT register-rp-reachability
+ip pim vrf Wi-Fi register-rp-reachability
+!
+router isis
+ lsp-mtu level-2 512
+ bfd all-interfaces
+ net 49.0001.0010.0253.0001.00
+ default-information originate always
+!
+router bgp 65010
+ no bgp fast-external-failover
+ network 203.0.113.254/32
+ neighbor 203.0.113.0 remote-as 65001
+ neighbor 203.0.113.0 fall-over bfd
+ neighbor 203.0.113.0 route-map ISP-GW-1 in
+ neighbor 203.0.113.2 remote-as 65002
+ neighbor 203.0.113.2 fall-over bfd
+ neighbor 203.0.113.2 route-map ISP-GW-2 in
+ neighbor 2001:db8:fffe:: remote-as 65002
+ neighbor 2001:db8:fffe:: fall-over bfd
+ neighbor 2001:db8:ffff:: remote-as 65001
+ neighbor 2001:db8:ffff:: fall-over bfd
+ address-family ipv6 unicast
+ network 2001:db8:ffff::ffff/128
+ exit-address-family
+ address-family ipv4 vrf MGMT
+ network 10.1.99.0/24
+ network 10.255.255.2/31
+ neighbor 10.10.10.0 remote-as 65002
+ neighbor 10.10.10.0 activate
+ neighbor 10.10.10.0 route-map ISP2-pref in
+ neighbor 172.16.2.0 remote-as 65001
+ neighbor 172.16.2.0 activate
+ neighbor 172.16.2.0 route-map ISP1-pref in
+ exit-address-family
+ address-family ipv4 vrf Wi-Fi
+ neighbor 203.0.113.0 remote-as 65001
+ neighbor 203.0.113.0 fall-over bfd
+ neighbor 203.0.113.0 activate
+ neighbor 203.0.113.0 route-map ISP-GW-1 in
+ neighbor 203.0.113.2 remote-as 65002
+ neighbor 203.0.113.2 fall-over bfd
+ neighbor 203.0.113.2 activate
+ neighbor 203.0.113.2 route-map ISP-GW-2 in
+ exit-address-family
+!
+ip route vrf MGMT 10.1.99.0/24 10.255.255.3
+ip route vrf Wi-Fi 10.1.30.0/24 10.255.255.5
+!
+ip prefix-list DG-IPv4 seq 5 permit 0.0.0.0/0
+!
+ipv6 prefix-list DG-IPv6 seq 5 permit ::/0
+!
+line con 0
+line vty 0 39
+!
+aaa precedence radius local
+aaa radius-server 10.1.100.100 port 1812 secret 0xbf0793c2be8f446aa1636eb8766da038f9c780abd7354b3b42ce1a453b9a827b source 10.255.255.0 auth
+aaa radius-server 10.1.100.100 port 1812 secret 0xbf0793c2be8f446aa1636eb8766da038f9c780abd7354b3b42ce1a453b9a827b source 10.255.255.0 account
+!
+service-policy ISP1
+ bandwidth percent 100
+ traffic-profile ISP1
+ scheduler pqwrr.1
+!
+service-policy ISP2
+ bandwidth percent 100
+ traffic-profile ISP2
+ scheduler pqwrr.2
+!
+port te0
+ mtu 9728
+ service-instance e1
+  encapsulation untagged
+  service-policy ISP2 out
+ service-instance e1-10
+  encapsulation dot1q 200
+  rewrite pop 1
+  service-policy ISP2 out
+ service-instance e1.75
+  encapsulation dot1q 75
+  rewrite pop 1
+!
+port te1
+ mtu 9728
+ service-instance e2
+  encapsulation untagged
+  service-policy ISP1 out
+ service-instance e2-10
+  encapsulation dot1q 100
+  rewrite pop 1
+  service-policy ISP1 out
+ service-instance e2.65
+  encapsulation dot1q 65
+  rewrite pop 1
+!
+port te2
+ lacp-priority 32767
+!
+port te3
+ lacp-priority 32767
+ shutdown
+!
+port te4
+ mtu 9728
+!
+port ae.1
+ description Connect to L3 switch LACP passive
+ bind te3
+ bind te2
+ mtu 9728
+ lacp enable
+ lacp key 22
+ lacp system-id 1c87:7640:0001
+ lacp system-priority 32767
+ lacp mode passive
+ lacp period slow
+ service-instance vlan900
+  encapsulation dot1q 900
+  rewrite pop 1
+ service-instance vlan902
+  encapsulation dot1q 902
+  rewrite pop 1
+ service-instance vlan904
+  encapsulation dot1q 904
+  rewrite pop 1
+!
+interface loopback.0
+ ip mtu 1500
+ ip address 203.0.113.254/32
+ ipv6 address 2001:db8:ffff::ffff/128
+!
+interface loopback.1
+ ip mtu 1500
+ ip vrf forwarding Wi-Fi
+ ip address 203.0.113.254/32
+!
+interface tunnel.0
+ ip mtu 1400
+ ip address 10.250.250.250/31
+ ip tunnel 203.0.113.254 203.0.113.253 mode gre
+ set filter-map in T2-Office 5
+ ip router isis
+ ipv6 router isis
+ isis network point-to-point
+ isis circuit-type level-2-only
+ no isis hello padding
+ bfd interval 999 minrx 999 multiplier 6
+!
+interface e1
+ ip mtu 1500
+ connect port te0 service-instance e1
+ ip nat outside
+ ip address 203.0.113.3/31
+ ipv6 address 2001:db8:fffe::1/127
+ set filter-map in T2-Office 5
+ bfd interval 999 minrx 999 multiplier 5
+!
+interface e2
+ ip mtu 1500
+ connect port te1 service-instance e2
+ ip nat outside
+ ip address 203.0.113.1/31
+ ipv6 address 2001:db8:ffff::1/127
+ set filter-map in T2-Office 5
+ bfd interval 999 minrx 999 multiplier 3
+!
+interface e1-10
+ ip mtu 1500
+ ip vrf forwarding Wi-Fi
+ connect port te0 service-instance e1-10
+ ip nat outside
+ ip address 203.0.113.3/31
+ bfd interval 999 minrx 999 multiplier 5
+!
+interface e2-10
+ ip mtu 1500
+ ip vrf forwarding Wi-Fi
+ connect port te1 service-instance e2-10
+ ip nat outside
+ ip address 203.0.113.1/31
+ bfd interval 999 minrx 999 multiplier 3
+!
+interface trunk902
+ ip mtu 1500
+ ip vrf forwarding MGMT
+ connect port ae.1 service-instance vlan902
+ ip address 10.255.255.2/31
+ ipv6 address fd7a:bbaa:4c85:ffff:2::1/127
+!
+interface trunk900
+ ip mtu 1500
+ connect port ae.1 service-instance vlan900
+ ip nat inside
+ ip address 10.255.255.0/31
+ ipv6 address fd7a:bbaa:4c85:ffff::/127
+ set filter-map in QOS-Main 1
+ ip router isis
+ ipv6 router isis
+ isis network point-to-point
+ isis circuit-type level-1
+ isis bfd disable
+!
+interface trunk904
+ ip mtu 1500
+ ip vrf forwarding Wi-Fi
+ connect port ae.1 service-instance vlan904
+ ip nat inside
+ ip address 10.255.255.4/31
+ ipv6 address fd7a:bbaa:4c85:ffff:3::1/127
+ set filter-map in QOS-WiFi 1
+!
+interface e2.65
+ ip mtu 1500
+ ip vrf forwarding MGMT
+ connect port te1 service-instance e2.65
+ ip address 172.16.2.1/31
+!
+interface e1.75
+ ip mtu 1500
+ ip vrf forwarding MGMT
+ connect port te0 service-instance e1.75
+ ip address 10.10.10.1/31
+!
+ip nat multiple-outside
+!
+ip nat multiple-outside vrf Wi-Fi
+!
+ip nat pool Dual-Wan 203.0.113.1,203.0.113.3
+!
+ip nat pool Default 10.1.0.0-10.1.255.255,10.255.255.0-10.255.255.1,192.168.255.0-192.168.255.4
+!
+ip nat source dynamic inside-to-outside pool Default overload pool Dual-Wan
+!
+ip nat pool Wi-Fi 10.1.30.0-10.1.30.255,10.255.255.4-10.255.255.5 vrf Wi-Fi
+!
+ip nat pool Dual-Wan-Wi-Fi 203.0.113.1,203.0.113.3 vrf Wi-Fi
+!
+ip nat source dynamic inside-to-outside pool Wi-Fi overload pool Dual-Wan-Wi-Fi vrf Wi-Fi
+!
+arp request-interval 1
+arp request-number 3
+arp expiration-period 5
+arp solicitation-rate 2
+arp ip-collision-time 8
+arp incomplete-time 60
+!
+route-map import-DG-ipv4 permit 10
+ match ip address prefix-list DG-IPv4
+!
+route-map ISP1-pref permit 10
+ set weight 100
+!
+route-map ISP2-pref permit 10
+ set weight 50
+!
+route-map ISP-GW-1 permit 10
+ set weight 200
+!
+route-map ISP-GW-2 permit 10
+ set weight 100
+!
+end
+

@@ -1,0 +1,21 @@
+source /etc/network/interfaces.d/*
+
+# The loopback network interface
+auto lo
+iface lo inet loopback
+
+allow-hotplug ens3
+auto ens3
+iface ens3 inet static
+  address 10.1.100.200
+  network 255.255.255.0
+  gateway 10.1.100.254
+  dns-nameservers 8.8.8.8
+# The primary network interface
+allow-hotplug ens4
+iface ens4 inet static
+  address 10.1.99.50
+  netmask 255.255.255.0
+  up ip route add 10.255.255.2/31 via 10.1.99.254 dev ens4
+  up ip route add 10.254.254.2/31 via 10.1.99.254 dev ens4
+  up ip route add 10.2.99.0/24 via 10.1.99.254 dev ens4

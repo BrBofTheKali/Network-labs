@@ -1,0 +1,243 @@
+[V300R019C00SPC300]
+#
+ sysname T2-Core-Router
+#
+ipv6
+#
+stp disable
+#
+authentication-profile name default_authen_profile
+authentication-profile name dot1x_authen_profile
+authentication-profile name dot1xmac_authen_profile
+authentication-profile name mac_authen_profile
+authentication-profile name multi_authen_profile
+authentication-profile name portal_authen_profile
+#
+dhcp enable
+#
+ip vpn-instance MGMT
+ ipv4-family
+ ipv6-family
+#
+ip vpn-instance Wi-Fi
+ ipv4-family
+  route-distinguisher 65000:100
+#
+radius-server template default
+radius-server template ipv4
+ radius-server shared-key cipher %^%#9:tF+R/%eO)r#)"yFA6EM6iYKFbQS)R_l^Dv<o"']<XrO+n|@OjfS_R2P$~P%^%#
+ radius-server authentication 10.1.100.100 1812 source ip-address 10.2.10.254 weight 80
+ radius-server accounting 10.1.100.100 1813 weight 80
+ radius-server accounting 10.1.100.10 1813 source ip-address 10.2.10.254 weight 80
+#
+bfd
+#
+pki realm default
+#
+ssl policy default_policy type server
+ pki-realm default
+ version tls1.2
+ ciphersuite rsa_aes_128_cbc_sha rsa_aes_128_sha256 rsa_aes_256_sha256 ecdhe_rsa_aes128_gcm_sha256 ecdhe_rsa_aes256_gcm_sha384
+#
+acl name SSH 3999
+ rule 5 permit ip vpn-instance MGMT source 10.2.99.0 0.0.0.255
+ rule 10 permit ip vpn-instance MGMT source 10.1.99.0 0.0.0.255
+ rule 15 permit ip vpn-instance MGMT source 10.255.255.0 0.0.0.1
+ rule 20 permit ip vpn-instance MGMT source 10.254.254.0 0.0.0.1
+ rule 25 permit ip vpn-instance MGMT source 10.10.10.0 0.0.0.1
+ rule 30 permit ip vpn-instance MGMT source 10.10.11.0 0.0.0.1
+ rule 35 permit ip vpn-instance MGMT source 172.16.1.0 0.0.0.1
+ rule 40 permit ip vpn-instance MGMT source 172.16.2.0 0.0.0.1
+ rule 50 deny ip
+#
+ike proposal default
+ encryption-algorithm aes-256 aes-192 aes-128
+ dh group14
+ authentication-algorithm sha2-512 sha2-384 sha2-256
+ authentication-method pre-share
+ integrity-algorithm hmac-sha2-256
+ prf hmac-sha2-256
+#
+free-rule-template name default_free_rule
+#
+portal-access-profile name portal_access_profile
+#
+aaa
+ authentication-scheme SSH
+  authentication-mode radius local
+ authentication-scheme default
+  authentication-mode radius local
+ authentication-scheme radius
+  authentication-mode radius
+ authorization-scheme default
+ accounting-scheme ACC
+  accounting-mode radius
+ accounting-scheme default
+ local-aaa-user password policy administrator
+  undo password alert original
+ local-aaa-user password policy access-user
+ domain analyze.ru
+  authentication-scheme SSH
+  accounting-scheme ACC
+  radius-server ipv4
+ domain default
+  authentication-scheme default
+  radius-server ipv4
+ domain default_admin
+  authentication-scheme default
+ undo user-password complexity-check
+ undo local-user admin
+ local-user super password irreversible-cipher $1a$&&<:.4-Iy%$5-Vf2bLpx0xK.U4=wMiJ9yzT:M:T}8aClk*)4,O@$
+ local-user super privilege level 15
+ local-user super service-type telnet terminal
+ local-user admin-rescue password irreversible-cipher $1a$`,XkQ-21p#$Dld1;"e*s;'y&~5{jK1GDlJ)MF\qhU;_e=VW+iaM$
+ local-user admin-rescue privilege level 15
+ local-user admin-rescue service-type ssh
+ local-user admin-web-huawei password irreversible-cipher $1a$@b{PV.$E}N$Gazo0ESacGvDDMDw-J&:N<Ok&|Nh25M.ttS6w&R+$
+ local-user admin-web-huawei privilege level 15
+ local-user admin-web-huawei service-type http
+#
+isis 1
+ is-level level-1
+ bfd all-interfaces enable
+ network-entity 49.0002.0010.0253.0012.00
+ #
+ ipv6 enable topology standard
+ #
+#
+firewall zone Local
+#
+interface GigabitEthernet0/0/0
+#
+interface GigabitEthernet0/0/0.10
+ dot1q termination vid 10
+ ipv6 enable
+ ip address 10.2.10.254 255.255.255.0
+ ipv6 address FD7A:BBAA:4C85:2010::1/64
+ undo ipv6 nd ra halt
+ isis enable 1
+ isis ipv6 enable 1
+ isis circuit-level level-1
+ dhcp select relay
+ dhcp relay server-ip 10.1.100.100
+ dhcpv6 relay destination FD7A:BBAA:4C85:1100::100
+#
+interface GigabitEthernet0/0/0.20
+ dot1q termination vid 20
+ ipv6 enable
+ ip address 10.2.20.254 255.255.255.0
+ ipv6 address FD7A:BBAA:4C85:2020::1/64
+ undo ipv6 nd ra halt
+ isis enable 1
+ isis ipv6 enable 1
+ isis circuit-level level-1
+ dhcp select relay
+ dhcp relay server-ip 10.1.100.100
+#
+interface GigabitEthernet0/0/0.30
+ dot1q termination vid 30
+ ip binding vpn-instance Wi-Fi
+ ip address 10.2.30.254 255.255.255.0
+#
+interface GigabitEthernet0/0/0.99
+ dot1q termination vid 99
+ ip binding vpn-instance MGMT
+ ipv6 enable
+ ip address 10.2.99.254 255.255.255.0
+ ipv6 address FD7A:BBAA:4C85:2099::1/64
+#
+interface GigabitEthernet0/0/1
+ ipv6 enable
+#
+interface GigabitEthernet0/0/1.900
+ dot1q termination vid 900
+ ipv6 enable
+ ip address 10.254.254.1 255.255.255.254
+ ipv6 address FD7A:BBAA:4C85:EEEE::1/127
+ isis enable 1
+ isis ipv6 enable 1
+ isis circuit-type p2p
+ isis circuit-level level-1
+ isis bfd enable
+ isis bfd min-tx-interval 300 min-rx-interval 300
+#
+interface GigabitEthernet0/0/1.902
+ dot1q termination vid 902
+ ip binding vpn-instance MGMT
+ ipv6 enable
+ ip address 10.254.254.3 255.255.255.254
+ ipv6 address FD7A:BBAA:4C85:EEEE:2::1/127
+#
+interface GigabitEthernet0/0/1.904
+ dot1q termination vid 904
+ ip binding vpn-instance Wi-Fi
+ ipv6 enable
+ ip address 10.254.254.5 255.255.255.254
+#
+interface GigabitEthernet0/0/2
+ ipv6 enable
+#
+interface GigabitEthernet0/0/3
+#
+interface GigabitEthernet0/0/4
+#
+interface GigabitEthernet0/0/5
+#
+interface GigabitEthernet0/0/6
+ description VirtualPort
+#
+interface NULL0
+#
+ info-center timestamp log format-date
+#
+ snmp-agent local-engineid 800007DB03E0FC000A0B0C
+ snmp-agent trap enable
+#
+ stelnet server enable
+ ssh server cipher aes256_ctr
+ ssh server-source -a 10.2.99.254
+#
+ http server-source -a 10.2.99.254
+ http secure-server ssl-policy default_policy
+ http server enable
+ http secure-server enable
+#
+ip route-static 172.168.1.0 255.255.255.0 10.0.0.2
+ip route-static vpn-instance MGMT 0.0.0.0 0.0.0.0 10.254.254.2
+ip route-static vpn-instance Wi-Fi 0.0.0.0 0.0.0.0 10.254.254.4
+#
+fib regularly-refresh disable
+#
+bfd-group IS-IS-local
+#
+user-interface con 0
+ authentication-mode aaa
+ idle-timeout 15 0
+user-interface vty 0
+ acl 3999 inbound
+ authentication-mode aaa
+ authentication-domain analyze.ru
+ user privilege level 15
+ protocol inbound ssh
+user-interface vty 1 4
+ acl 3999 inbound
+ authentication-mode aaa
+ authentication-domain analyze.ru
+ protocol inbound ssh
+#
+port-group te0
+#
+dot1x-access-profile name dot1x_access_profile
+#
+mac-access-profile name mac_access_profile
+#
+ops
+#
+autostart
+#
+secelog
+#
+ ms-channel
+
+#
+return

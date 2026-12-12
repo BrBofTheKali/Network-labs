@@ -1,0 +1,263 @@
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+service compress-config
+!
+hostname T1-F2-L2-Access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$a6w5$bNUFjCoNHvv1jK.YaA/JX1
+!
+username rescue privilege 15 secret 5 $1$.RC1$KvQg7GAqh.2klM5eHcei5/
+aaa new-model
+!
+!
+aaa authentication login default group radius local
+aaa authentication login CONSOLE local
+aaa authentication dot1x default group radius
+aaa authorization exec default group radius local
+aaa authorization network default local
+aaa accounting exec default start-stop group radius
+aaa accounting system default start-stop group radius
+!
+!
+!
+!
+!
+!
+aaa session-id common
+!
+!
+!
+!
+!
+!
+ip vrf MGMT
+!
+!
+!
+ip dhcp snooping vlan 10,20,30,40
+ip dhcp snooping
+no ip domain-lookup
+ip domain-name analyze.ru
+ip cef
+no ipv6 cef
+!
+!
+dot1x system-auth-control
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ switchport trunk allowed vlan 20,30,99
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 666
+ switchport mode trunk
+ ip dhcp snooping trust
+!
+interface Ethernet0/1
+ switchport access vlan 30
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet0/2
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet0/3
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet1/0
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet1/1
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet1/2
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet1/3
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet2/0
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet2/1
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet2/2
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet2/3
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet3/0
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet3/1
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet3/2
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet3/3
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet4/0
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet4/1
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet4/2
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet4/3
+ switchport access vlan 20
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+!
+interface Ethernet5/0
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface Ethernet5/1
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface Ethernet5/2
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface Ethernet5/3
+ switchport access vlan 666
+ switchport mode access
+ shutdown
+!
+interface Vlan20
+ ip address 10.1.20.253 255.255.255.0
+ ipv6 address FD7A:BBAA:4C85:1020::2/64
+!
+interface Vlan99
+ ip vrf forwarding MGMT
+ ip address 10.1.99.11 255.255.255.0
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 10.1.20.254
+ip route vrf MGMT 0.0.0.0 0.0.0.0 10.1.99.254
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+ip access-list extended MGMT_ACL
+ permit ip 10.1.99.0 0.0.0.255 any
+ permit ip 10.255.255.2 0.0.0.1 any
+ permit ip 10.254.254.2 0.0.0.1 any
+ permit ip 10.2.99.0 0.0.0.255 any
+ permit ip 172.16.1.0 0.0.0.1 any
+ permit ip 172.16.2.0 0.0.0.1 any
+ permit ip 10.10.11.0 0.0.0.1 any
+ permit ip 10.10.10.0 0.0.0.1 any
+ deny   ip any any
+!
+!
+!
+!
+!
+radius server 10.1.100.100
+ address ipv4 10.1.100.100 auth-port 1812 acct-port 1813
+ key T1-F2-L2-Password
+!
+!
+control-plane
+!
+!
+line con 0
+ logging synchronous
+ login authentication CONSOLE
+line aux 0
+line vty 0 4
+ access-class MGMT_ACL in vrf-also
+ transport input ssh
+!
+!
+!
+end

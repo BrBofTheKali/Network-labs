@@ -1,0 +1,169 @@
+# 2026-12-12 08:44:09 by RouterOS 7.24.5
+# system id = zLosIJ28l9F
+#
+/interface bridge
+add mtu=9728 name=bridgeT1 vlan-filtering=yes
+/interface ethernet
+set [ find default-name=ether1 ] disable-running-check=no
+set [ find default-name=ether2 ] disable-running-check=no
+set [ find default-name=ether3 ] disable-running-check=no
+set [ find default-name=ether4 ] disable-running-check=no
+set [ find default-name=ether5 ] disable-running-check=no mtu=9728
+set [ find default-name=ether6 ] disable-running-check=no mtu=9728
+set [ find default-name=ether7 ] disable-running-check=no mtu=9728
+set [ find default-name=ether8 ] disable-running-check=no
+set [ find default-name=ether9 ] disable-running-check=no
+set [ find default-name=ether10 ] disable-running-check=no
+set [ find default-name=ether11 ] disable-running-check=no
+set [ find default-name=ether12 ] disable-running-check=no
+/interface veth
+add address=192.168.255.2/30 container-mac-address=04:E2:5A:79:E8:AB dhcp=no \
+    gateway=192.168.255.1 gateway6="" mac-address=04:E2:5A:79:E8:AA name=\
+    veth-happ
+/interface wireguard
+add listen-port=48253 mtu=1420 name=wg1
+/interface vlan
+add interface=bridgeT1 name=vlan10 vlan-id=10
+add interface=bridgeT1 name=vlan20 vlan-id=20
+add interface=bridgeT1 name=vlan30 vlan-id=30
+add interface=bridgeT1 name=vlan40 vlan-id=40
+add interface=bridgeT1 name=vlan99 vlan-id=99
+add interface=bridgeT1 name=vlan100 vlan-id=100
+/interface bonding
+add mode=802.3ad name=bondLACP slaves=ether7,ether6 transmit-hash-policy=\
+    layer-3-and-4
+/interface vlan
+add interface=bondLACP name=vlan900 vlan-id=900
+add interface=bondLACP mtu=1496 name=vlan902 vlan-id=902
+add interface=bondLACP mtu=1496 name=vlan904 vlan-id=904
+/ip vrf
+add interfaces=vlan30,vlan904 name=Wi-Fi
+add interfaces=vlan99,vlan902 name=MGMT
+/queue tree
+add comment=lacp_link max-limit=2G name=2gbit/s_lacp parent=bondLACP \
+    priority=1 queue=default
+add comment=wifi-3% limit-at=60M max-limit=2G name=wifi-queue packet-mark=\
+    wifi-packet parent=2gbit/s_lacp queue=default
+/routing isis instance
+add afi=ip,ipv6 areas=49.0001 areas-max=3 disabled=no name=isis system-id=\
+    0010.0253.0002
+/routing table
+add fib name=to_wg
+/container envs
+add key=CHECK_INTERVAL list=HappProxyRoS value=50
+add key=HEALTH_CHECK list=HappProxyRoS value=true
+add key=MODE list=HappProxyRoS value=tun
+add key=SERVER list=HappProxyRoS value=1
+add key=SUB_NAME list=HappProxyRoS value=VPNUS
+add key=SUB_URL list=HappProxyRoS value=\
+    https://subs.eu-fffast.com/82959e91c1a3a0a6
+add key=TUN_MTU list=HappProxyRoS value=0
+/interface bridge port
+add bridge=bridgeT1 interface=ether1 pvid=666
+add bridge=bridgeT1 interface=ether2 pvid=666
+add bridge=bridgeT1 interface=ether3 pvid=666
+add bridge=bridgeT1 interface=ether4 pvid=99
+add bridge=bridgeT1 frame-types=admit-only-untagged-and-priority-tagged \
+    interface=ether5 pvid=100
+add bridge=bridgeT1 interface=ether8 pvid=100
+add bridge=bridgeT1 interface=ether9 pvid=100
+/interface bridge vlan
+add bridge=bridgeT1 tagged=ether1 vlan-ids=10
+add bridge=bridgeT1 tagged=ether2 vlan-ids=20
+add bridge=bridgeT1 tagged=ether3 vlan-ids=40
+add bridge=bridgeT1 tagged=ether3,ether2,ether1 vlan-ids=30
+add bridge=bridgeT1 tagged=bridgeT1,ether1,ether2,ether3 untagged=ether4 \
+    vlan-ids=99
+add bridge=bridgeT1 tagged=bridgeT1 untagged=ether5,ether8,ether9 vlan-ids=\
+    100
+/interface wireguard peers
+add allowed-address=0.0.0.0/0 endpoint-address=198.51.100.1 endpoint-port=\
+    51820 interface=wg1 name=peer1 persistent-keepalive=25s public-key=\
+    "d9TbZVLR2AXfzora7PMKd9N+q3yTFHDIzGCK8VVKaiM="
+/ip address
+add address=10.1.10.254/24 interface=vlan10 network=10.1.10.0
+add address=10.1.20.254/24 interface=vlan20 network=10.1.20.0
+add address=10.1.30.254/24 interface=vlan30 network=10.1.30.0
+add address=10.1.40.254/24 interface=vlan40 network=10.1.40.0
+add address=10.1.100.254/24 interface=vlan100 network=10.1.100.0
+add address=10.1.99.254/24 interface=vlan99 network=10.1.99.0
+add address=10.255.255.1/31 interface=vlan900 network=10.255.255.0
+add address=10.255.255.3/31 interface=vlan902 network=10.255.255.2
+add address=10.255.255.5/31 interface=vlan904 network=10.255.255.4
+/ip dhcp-relay
+add dhcp-server=10.1.100.100 disabled=no interface=vlan10 local-address=\
+    10.1.10.254 name=dhcp-relay-v10
+add dhcp-server=10.1.100.100 disabled=no interface=vlan20 local-address=\
+    10.1.20.254 name=dhcp-relay-v20
+add dhcp-server=10.1.100.100 disabled=no interface=vlan40 local-address=\
+    10.1.40.254 name=dhcp-relay-v40
+/ip dns
+set allow-remote-requests=yes servers=8.8.8.8
+/ip firewall address-list
+add address=10.1.99.0/24 list=SSH-from-MGMT
+add address=10.2.99.0/24 list=SSH-from-MGMT
+add address=10.255.255.2/31 list=SSH-from-MGMT
+add address=10.254.254.2/31 list=SSH-from-MGMT
+add address=10.10.10.0/31 list=SSH-from-MGMT
+add address=10.10.11.0/31 list=SSH-from-MGMT
+add address=172.16.1.0/31 list=SSH-from-MGMT
+add address=172.16.2.0/31 list=SSH-from-MGMT
+/ip firewall filter
+add action=accept chain=input comment="Allow exsisted connections" \
+    connection-state=established
+add action=accept chain=input comment="Allow management from trusted list" \
+    dst-port=22,8291,80,443 protocol=tcp src-address-list=SSH-from-MGMT
+add action=drop chain=input comment="drop invalid IP from mgmt connection" \
+    dst-port=22,8291,80,443 protocol=tcp
+/ip firewall mangle
+add action=mark-connection chain=prerouting comment="marking connection" \
+    connection-state=new in-interface=Wi-Fi new-connection-mark=\
+    wifi-connection
+add action=mark-packet chain=prerouting comment="marking packets" \
+    connection-mark=wifi-connection in-interface=Wi-Fi new-packet-mark=\
+    wifi-packet passthrough=no
+/ip route
+add dst-address=0.0.0.0/0 gateway=10.255.255.2 routing-table=MGMT \
+    vrf-interface=vlan902
+add check-gateway=none dst-address=0.0.0.0/0 gateway=10.255.255.4 \
+    routing-table=Wi-Fi vrf-interface=vlan904
+add disabled=no dst-address=0.0.0.0/0 gateway=10.255.255.0%vlan900 \
+    routing-table=main
+/ipv6 route
+add dst-address=::/0 gateway=fd7a:bbaa:4c85:ffff:2::1 routing-table=MGMT
+add dst-address=::/0 gateway=fd7a:bbaa:4c85:ffff:3::1 routing-table=Wi-Fi
+add dst-address=::/0 gateway=fd7a:bbaa:4c85:ffff::0
+/ip service
+set ssh vrf=MGMT
+set telnet disabled=yes
+set www vrf=MGMT
+set winbox vrf=MGMT
+/ipv6 address
+add address=fd7a:bbaa:4c85:1010::1 interface=vlan10
+add address=fd7a:bbaa:4c85:1020::1 interface=vlan20
+add address=fd7a:bbaa:4c85:1040::1 interface=vlan40
+add address=fd7a:bbaa:4c85:1100::1 interface=vlan100
+add address=fd7a:bbaa:4c85:1099::1 interface=vlan99
+add address=fd7a:bbaa:4c85:ffff::1/127 advertise=no interface=vlan900
+add address=fd7a:bbaa:4c85:ffff:2::/127 advertise=no interface=vlan902
+/ipv6 dhcp-relay
+add dhcp-server=fd7a:bbaa:4c85:1100::100 interface=vlan10 name=relay-v6-vl10
+add dhcp-server=fd7a:bbaa:4c85:1100::100 interface=vlan20 name=relay-v6-vl20
+add dhcp-server=fd7a:bbaa:4c85:1100::100 interface=vlan40 name=relay-v6-vl40
+/ipv6 nd
+set [ find default=yes ] advertise-mac-address=no disabled=yes \
+    managed-address-configuration=yes
+/ipv6 nd prefix
+add autonomous=no interface=vlan100 prefix=fd7a:bbaa:4c85:1010::/64
+/radius
+add address=10.1.100.100 service=login
+/routing isis interface-template
+add instance=isis interfaces=vlan900 levels=l1 ptp
+add disabled=no instance=isis interfaces=vlan10,vlan20,vlan40,vlan100 levels=\
+    l1 passive ptp
+/system identity
+set name=T1-Core-L3-Switch
+/system logging
+add topics=container
+/user aaa
+set use-radius=yes

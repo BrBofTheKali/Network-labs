@@ -1,0 +1,55 @@
+# dhcpd.conf
+#
+# Sample configuration file for ISC dhcpd
+#
+
+# option definitions common to all supported networks...
+option domain-name "example.org";
+option domain-name-servers ns1.example.org, ns2.example.org;
+
+default-lease-time 600;
+max-lease-time 7200;
+
+# The ddns-updates-style parameter controls whether or not the server will
+# attempt to do a DNS update when a lease is confirmed. We default to the
+# behavior of the version 2 packages ('none', since DHCP v2 didn't
+# have support for DDNS.)
+ddns-update-style none;
+
+subnet 10.1.10.0 netmask 255.255.255.0 {
+  range 10.1.10.1 10.1.10.250;
+  option routers 10.1.10.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
+subnet 10.1.20.0 netmask 255.255.255.0 {
+  range 10.1.20.1 10.1.20.250;
+  option routers 10.1.20.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
+subnet 10.1.100.0 netmask 255.255.255.0 {
+  range 10.1.100.2 10.1.100.3;
+  option routers 10.1.100.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
+subnet 10.1.40.0 netmask 255.255.255.0 {
+  range 10.1.40.1 10.1.40.250;
+  option routers 10.1.40.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
+
+subnet 10.2.10.0 netmask 255.255.255.0 {
+  range 10.2.10.1 10.2.10.250;
+  option routers 10.2.10.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
+subnet 10.2.20.0 netmask 255.255.255.0 {
+  range 10.2.20.1 10.2.20.250;
+  option routers 10.2.10.254;
+  option domain-name-servers 10.1.100.100;
+  option domain-search "analyze.ru";
+}
